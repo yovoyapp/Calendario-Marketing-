@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Videos de la semana · Yo Voy App</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F4; --surface:#FFFFFF; --ink:#1A1F2B; --muted:#6B7285; --line:#DADDE5; --empty:#E4E7EE;
+  --mx:#14A06A; --cl:#D93A5B; --co:#C98A00; --ar:#2B8CEF;
+  --up:#14A06A; --down:#D93A2B; --focus:#3A3FD6;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#11141B; --surface:#1A1F29; --ink:#EEF0F6; --muted:#9097AA; --line:#2B3241; --empty:#262C3A;
+    --mx:#2BC584; --cl:#FF5C7F; --co:#E8A91A; --ar:#4DA3FF;
+    --up:#2BC584; --down:#FF6155; --focus:#8A8FFF;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11141B; --surface:#1A1F29; --ink:#EEF0F6; --muted:#9097AA; --line:#2B3241; --empty:#262C3A;
+  --mx:#2BC584; --cl:#FF5C7F; --co:#E8A91A; --ar:#4DA3FF;
+  --up:#2BC584; --down:#FF6155; --focus:#8A8FFF;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 56px}
+
+h1{font-size:clamp(1.8rem,7vw,2.6rem);font-weight:800;letter-spacing:-.03em;line-height:1;margin:0 0 16px}
+h2{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin:0 0 4px}
+.muted{color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* Navegación de semanas */
+.weeknav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.weeknav .arrow{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:1.3rem}
+.weeknav .range{flex:1;text-align:center}
+.weeknav .range b{display:block;font-size:1.1rem}
+.weeknav .range span{font-size:.85rem;color:var(--muted)}
+.weeknav .hoy{flex:none;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:.9rem}
+
+/* Número de la semana */
+.score{background:var(--ink);color:var(--bg);border-radius:18px;padding:18px;margin-bottom:14px}
+.score .num{font-size:clamp(3rem,15vw,4.2rem);font-weight:800;letter-spacing:-.04em;line-height:.95}
+.score .num small{font-size:1.4rem;opacity:.6;font-weight:600}
+.score .lab{opacity:.75;margin:4px 0 12px}
+.segs{display:grid;grid-template-columns:repeat(20,1fr);gap:3px}
+.segs i{height:10px;border-radius:3px;background:rgba(127,127,127,.35)}
+.segs i.mx{background:var(--mx)} .segs i.cl{background:var(--cl)} .segs i.co{background:var(--co)} .segs i.ar{background:var(--ar)}
+.score .split{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:.88rem}
+.score .split span{display:inline-flex;align-items:center;gap:6px}
+
+/* Grupos */
+.group{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;border-left:6px solid var(--c)}
+.group.mx{--c:var(--mx)} .group.cl{--c:var(--cl)} .group.co{--c:var(--co)} .group.ar{--c:var(--ar)}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.ghead h3{margin:0;font-size:1.2rem;font-weight:800}
+.ghead .count{font-weight:800;font-size:1.2rem}
+.ghead .count.ok{color:var(--c)}
+.gsub{color:var(--muted);font-size:.88rem;margin:-6px 0 12px}
+.squares{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sq{aspect-ratio:1/1;max-height:84px;border-radius:14px;border:2px solid var(--line);background:transparent;font-weight:800;font-size:1.25rem;display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s,color .15s}
+.sq[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+
+/* Usuarios */
+.users{margin-top:44px}
+.ucard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.ubig{font-size:clamp(2.6rem,12vw,3.6rem);font-weight:800;letter-spacing:-.03em;line-height:1}
+.ugain{font-size:1.15rem;font-weight:700;margin-top:6px}
+.ugain.up{color:var(--up)} .ugain.down{color:var(--down)}
+.ccards{display:grid;gap:12px;margin-top:12px}
+.ccard{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:16px;padding:16px}
+.ccard.mx{--c:var(--mx)} .ccard.cl{--c:var(--cl)} .ccard.co{--c:var(--co)} .ccard.ar{--c:var(--ar)}
+.chead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:800;font-size:1.15rem}
+.chead span{font-weight:400;font-size:.82rem;color:var(--muted)}
+.cbig{font-size:clamp(2.2rem,10vw,3rem);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:6px}
+.cbig small{font-size:.95rem;font-weight:600;color:var(--muted);letter-spacing:0}
+.cgain{font-size:1.05rem;font-weight:700;margin-top:4px;color:var(--muted)}
+.cgain.up{color:var(--up)} .cgain.down{color:var(--down)}
+.chist{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.crow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;padding:4px 0;font-size:.92rem}
+.crow b{font-weight:800}
+.crow .g{min-width:4.5em;text-align:right;font-size:.85rem;font-weight:700;color:var(--muted)}
+.crow .g.up{color:var(--up)} .crow .g.down{color:var(--down)}
+.ctitle{font-size:1rem;font-weight:800;margin:20px 0 0}
+.uform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.uform label{display:flex;flex-direction:column;gap:6px;font-size:.88rem;font-weight:600;min-width:0}
+.uform input{display:block;width:100%;min-width:0;height:48px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:1rem;-webkit-appearance:none;appearance:none;text-align:left}
+.uform input[type=date]{min-height:48px}
+.uform .sec{grid-column:1/-1;font-size:.88rem;font-weight:700;margin:6px 0 -2px}
+.uform .sec small{font-weight:400;color:var(--muted)}
+.uform button{grid-column:1/-1;min-height:48px;border:none;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:1rem}
+.uerr{grid-column:1/-1;color:var(--down);font-size:.88rem;margin:0}
+.ulist{margin-top:12px;display:grid;gap:6px}
+.uitem{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.urow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center}
+.uitem .n{font-weight:800}
+.uitem .g{font-size:.85rem;font-weight:700;min-width:4.5em;text-align:right}
+.uitem .g.up{color:var(--up)} .uitem .g.down{color:var(--down)} .uitem .g.none{color:var(--muted);font-weight:400}
+.uact{display:flex;gap:14px;margin-top:8px}
+.uact button{border:none;background:none;color:var(--muted);font-size:.8rem;padding:0;text-decoration:underline}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
+.tools button,.tools label{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.9rem;cursor:pointer}
+.tools input{display:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Videos de la semana</h1>
+
+  <div class="weeknav">
+    <button class="arrow" id="prev" aria-label="Semana anterior">‹</button>
+    <div class="range"><b id="rangeTxt"></b><span id="rangeSub"></span></div>
+    <button class="arrow" id="next" aria-label="Semana siguiente">›</button>
+    <button class="hoy" id="hoy">Hoy</button>
+  </div>
+
+  <div class="score" id="score"></div>
+  <div id="groups"></div>
+
+  <section class="users" aria-labelledby="usersTitle">
+    <h2 id="usersTitle">Usuarios de la app</h2>
+    <p class="muted" style="margin:0">Cada domingo escribe cuántos usuarios tiene la app en total y en cada país. Te muestro cuántos ganaste en cada uno.</p>
+    <div class="ucard" id="ucard"></div>
+    <h3 class="ctitle">Usuarios por país</h3>
+    <div class="ccards" id="ccards"></div>
+    <h3 class="ctitle">Guardar datos del domingo</h3>
+    <form class="uform" id="uform" style="margin-top:10px">
+      <label>Domingo<input type="date" id="udate" required></label>
+      <label>Usuarios en total<input type="number" id="unum" inputmode="numeric" min="0" step="1" placeholder="0" required></label>
+      <div class="sec">Usuarios de cada país <small>(opcional)</small></div>
+      <label>🇲🇽 México<input type="number" class="cin" data-c="mx" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+      <label>🇨🇱 Chile<input type="number" class="cin" data-c="cl" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+      <label>🇨🇴 Colombia<input type="number" class="cin" data-c="co" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+      <label>🇦🇷 Argentina<input type="number" class="cin" data-c="ar" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+      <p class="uerr" id="uerr"></p>
+      <button type="submit">Guardar</button>
+    </form>
+    <div class="ulist" id="ulist"></div>
+  </section>
+
+  <div class="tools">
+    <button id="export">Descargar respaldo</button>
+    <label>Cargar respaldo<input type="file" id="import" accept="application/json"></label>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const WKEY="semanas-videos-v2", UKEY="usuarios-domingo-v1";
+const CTRY=[{id:"mx",name:"México",flag:"🇲🇽"},{id:"cl",name:"Chile",flag:"🇨🇱"},{id:"co",name:"Colombia",flag:"🇨🇴"},{id:"ar",name:"Argentina",flag:"🇦🇷"}];
+const PER=5, TOTAL=CTRY.length*PER;
+
+function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("No se pudo guardar en este navegador")}}
+let weeks=load(WKEY), users=load(UKEY);
+
+const pad=n=>String(n).padStart(2,"0");
+const keyDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseKey=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const fmtN=n=>Number(n).toLocaleString("es");
+const fmtShort=d=>d.toLocaleDateString("es",{day:"numeric",month:"short"});
+function mondayOf(date){const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+
+const today=new Date();
+let cur=mondayOf(today);
+
+/* ---------- Datos de la semana ---------- */
+function getWeek(k){
+  const w=weeks[k]||{}, p=w.p||{}, o={p:{}};
+  CTRY.forEach(c=>o.p[c.id]=Array.from({length:PER},(_,i)=>!!(p[c.id]&&p[c.id][i])));
+  return o;
+}
+function setWeek(k,w){
+  const empty=!CTRY.some(c=>w.p[c.id].some(Boolean));
+  if(empty)delete weeks[k];else weeks[k]={p:w.p};
+  store(WKEY,weeks);
+}
+function counts(w){
+  const p={};let t=0;
+  CTRY.forEach(c=>{p[c.id]=w.p[c.id].filter(Boolean).length;t+=p[c.id]});
+  return {p,total:t};
+}
+
+/* ---------- Render semana ---------- */
+function render(){
+  const k=keyDate(cur), sun=addDays(cur,6), w=getWeek(k), c=counts(w);
+  const isThis=k===keyDate(mondayOf(today));
+  document.getElementById("rangeTxt").textContent=`${fmtShort(cur)} – ${fmtShort(sun)}`;
+  document.getElementById("rangeSub").textContent=isThis?"Esta semana":(cur<mondayOf(today)?"Semana pasada":"Semana futura");
+
+  const segs=[];
+  CTRY.forEach(ct=>{for(let i=0;i<PER;i++)segs.push(i<c.p[ct.id]?ct.id:"")});
+  document.getElementById("score").innerHTML=
+    `<div class="num">${c.total}<small> / ${TOTAL}</small></div>
+     <div class="lab">${c.total===TOTAL?"¡Semana completa! 🎉":`Te faltan ${TOTAL-c.total} videos esta semana`}</div>
+     <div class="segs">${segs.map(s=>`<i class="${s}"></i>`).join("")}</div>
+     <div class="split">${CTRY.map(ct=>`<span><i class="dot" style="background:var(--${ct.id})"></i>${ct.name} ${c.p[ct.id]}/${PER}</span>`).join("")}</div>`;
+
+  const g=document.getElementById("groups");
+  g.innerHTML=CTRY.map(ct=>`
+    <div class="group ${ct.id}">
+      <div class="ghead"><h3>${ct.flag} ${ct.name}</h3><span class="count ${c.p[ct.id]===PER?"ok":""}">${c.p[ct.id]}/${PER}</span></div>
+      <div class="squares">${w.p[ct.id].map((v,i)=>`<button class="sq" data-t="p" data-c="${ct.id}" data-i="${i}" aria-pressed="${v}" aria-label="${ct.name}, video ${i+1}">${v?"✓":i+1}</button>`).join("")}</div>
+    </div>`).join("");
+
+  g.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
+    const ww=getWeek(k),i=Number(b.dataset.i);
+    const id=b.dataset.c;ww.p[id][i]=!ww.p[id][i];
+    setWeek(k,ww);
+    const sel=`[data-c="${id}"][data-i="${i}"]`;
+    render();
+    const again=document.querySelector(sel);if(again)again.focus({preventScroll:true});
+  });
+}
+
+document.getElementById("prev").onclick=()=>{cur=addDays(cur,-7);render()};
+document.getElementById("next").onclick=()=>{cur=addDays(cur,7);render()};
+document.getElementById("hoy").onclick=()=>{cur=mondayOf(today);render()};
+
+/* ---------- Usuarios por domingo ---------- */
+// Cada domingo: {t: total, mx, cl, co, ar}. Acepta el formato anterior (solo un número).
+function entry(k){const v=users[k];return typeof v==="number"?{t:v}:(v||{})}
+function cval(e,id){return e.c&&typeof e.c[id]==="number"?e.c[id]:null}
+// Ganancia de un país vs. el domingo anterior que tenga dato de ese país
+function cgain(keys,k,id){
+  const v=cval(entry(k),id);if(v==null)return null;
+  for(let x=keys.indexOf(k)-1;x>=0;x--){const pv=cval(entry(keys[x]),id);if(pv!=null)return v-pv}
+  return null;
+}
+const gtxt=g=>g==null?"":`${g>0?"+":""}${fmtN(g)}`;
+const gcls=g=>g==null?"none":g>0?"up":g<0?"down":"";
+function renderCountries(keys){
+  const box=document.getElementById("ccards");
+  box.innerHTML=CTRY.map(c=>{
+    const ks=keys.filter(k=>cval(entry(k),c.id)!=null);
+    if(!ks.length)return `<div class="ccard ${c.id}"><div class="chead"><span style="color:var(--ink);font-weight:800;font-size:1.15rem">${c.flag} ${c.name}</span></div><div class="muted" style="margin-top:6px">Todavía no hay datos de este país.</div></div>`;
+    const last=ks[ks.length-1], v=cval(entry(last),c.id), g=cgain(keys,last,c.id);
+    const gtext=g==null?"Aún no hay domingo anterior para comparar":g===0?"Igual que el domingo anterior":`${gtxt(g)} ${Math.abs(g)===1?"usuario":"usuarios"} vs. el domingo anterior (${fmtN(v-g)})`;
+    const rows=ks.slice().reverse().slice(0,8).map(k=>{const gg=cgain(keys,k,c.id);
+      return `<div class="crow"><span>Dom ${fmtShort(parseKey(k))}</span><b>${fmtN(cval(entry(k),c.id))}</b><span class="g ${gcls(gg)}">${gg==null?"—":gtxt(gg)}</span></div>`}).join("");
+    return `<div class="ccard ${c.id}">
+      <div class="chead"><span style="color:var(--ink);font-weight:800;font-size:1.15rem">${c.flag} ${c.name}</span><span>Domingo ${fmtShort(parseKey(last))}</span></div>
+      <div class="cbig">${fmtN(v)} <small>usuarios</small></div>
+      <div class="cgain ${gcls(g)}">${gtext}</div>
+      <div class="chist">${rows}</div>
+    </div>`;
+  }).join("");
+}
+function lastSunday(){const d=new Date(today.getFullYear(),today.getMonth(),today.getDate());d.setDate(d.getDate()-d.getDay());return d}
+
+function renderUsers(){
+  const keys=Object.keys(users).sort();
+  const card=document.getElementById("ucard"), list=document.getElementById("ulist");
+  if(!keys.length){
+    card.innerHTML=`<div class="ubig">—</div><div class="muted" style="margin-top:6px">Todavía no hay datos. Escribe los usuarios del domingo abajo.</div>`;
+    list.innerHTML="";renderCountries([]);return;
+  }
+  const last=keys[keys.length-1], prev=keys[keys.length-2], e=entry(last);
+  const gain=prev!=null?e.t-entry(prev).t:null;
+  card.innerHTML=`<div class="muted">Total de la app · Domingo ${fmtShort(parseKey(last))}</div>
+    <div class="ubig">${fmtN(e.t)} <span style="font-size:1rem;font-weight:600" class="muted">usuarios</span></div>
+    <div class="ugain ${gain>0?"up":gain<0?"down":""}">${gain==null?"Aún no hay domingo anterior para comparar":gain===0?"Igual que el domingo anterior":`${gain>0?"+":""}${fmtN(gain)} ${Math.abs(gain)===1?"usuario":"usuarios"} vs. el domingo anterior`}</div>`;
+  renderCountries(keys);
+  list.innerHTML="";
+  keys.slice().reverse().forEach(k=>{
+    const i=keys.indexOf(k), p=i>0?keys[i-1]:null, en=entry(k), g=p?en.t-entry(p).t:null;
+    const row=document.createElement("div");row.className="uitem";
+    row.innerHTML=`<div class="urow"><span>Dom ${fmtShort(parseKey(k))}</span><span class="n">${fmtN(en.t)}</span>
+      <span class="g ${g==null?"none":g>0?"up":g<0?"down":""}">${g==null?"—":`${g>0?"+":""}${fmtN(g)}`}</span></div>
+      <div class="uact"><button type="button" class="ed">Editar</button><button type="button" class="del">Borrar</button></div>`;
+    row.querySelector(".ed").onclick=()=>{
+      udate.value=k;unum.value=en.t;
+      document.querySelectorAll(".cin").forEach(inp=>inp.value=cval(en,inp.dataset.c)!=null?cval(en,inp.dataset.c):"");
+      document.getElementById("uform").scrollIntoView({behavior:"smooth",block:"center"});
+    };
+    row.querySelector(".del").onclick=()=>{if(confirm(`¿Borrar el dato del domingo ${fmtShort(parseKey(k))}?`)){delete users[k];store(UKEY,users);renderUsers()}};
+    list.appendChild(row);
+  });
+}
+const udate=document.getElementById("udate"), unum=document.getElementById("unum"), uerr=document.getElementById("uerr");
+udate.value=keyDate(lastSunday());
+document.getElementById("uform").onsubmit=e=>{
+  e.preventDefault();uerr.textContent="";
+  const d=udate.value?parseKey(udate.value):null;
+  const n=Math.round(Number(unum.value));
+  if(!d){uerr.textContent="Elige la fecha del domingo.";return}
+  if(d.getDay()!==0){uerr.textContent="Esa fecha no es domingo. Elige un domingo.";return}
+  if(unum.value===""||isNaN(n)||n<0){uerr.textContent="Escribe un número de usuarios válido.";return}
+  const rec={t:n},cs={};
+  document.querySelectorAll(".cin").forEach(inp=>{
+    if(inp.value!==""){const v=Math.round(Number(inp.value));if(!isNaN(v)&&v>=0)cs[inp.dataset.c]=v}
+  });
+  if(Object.keys(cs).length)rec.c=cs;
+  users[udate.value]=rec;store(UKEY,users);renderUsers();
+  unum.value="";document.querySelectorAll(".cin").forEach(i=>i.value="");toast("Guardado");
+};
+
+/* ---------- Respaldo ---------- */
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2000)}
+document.getElementById("export").onclick=()=>{
+  const blob=new Blob([JSON.stringify({semanas:weeks,usuarios:users},null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`respaldo-yovoy-${keyDate(today)}.json`;
+  document.body.appendChild(a);a.click();a.remove();toast("Respaldo descargado");
+};
+document.getElementById("import").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result);if(!d||typeof d!=="object"||!(d.semanas||d.usuarios))throw 0;
+    weeks=d.semanas||{};users=d.usuarios||{};store(WKEY,weeks);store(UKEY,users);render();renderUsers();toast("Respaldo cargado");
+  }catch(err){toast("Ese archivo no es un respaldo válido")}};
+  r.readAsText(f);e.target.value="";
+};
+
+render();
+renderUsers();
+</script>
+</body>
+</html>
